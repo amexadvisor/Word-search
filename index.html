@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adclick Word Search</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #0d2218 0%, #060d0a 55%, #040807 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      gap: 10px;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .back-btn:active { transform: scale(0.94); }
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .page-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+    .top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .reward-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.4px;
+    }
+    .played-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.5px;
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 18px 24px;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hidden { display: none !important; }
+
+    /* Menu / Difficulty Screen */
+    .hero {
+      margin-top: 26px;
+      margin-bottom: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .letter-tiles {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tile {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 3px 0 #0f5132, 0 6px 14px rgba(22, 163, 74, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+    .hero p {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.45;
+      max-width: 290px;
+    }
+    .balance-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .diff-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(95deg, #271b16 0%, #3d2117 52%, #1d1512 100%);
+      border: 1px solid rgba(234, 88, 12, 0.24);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .diff-card:active {
+      transform: scale(0.985);
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+    .diff-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .diff-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .grid-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(234, 88, 12, 0.22);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      color: #fb923c;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .diff-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      opacity: 0.85;
+    }
+    .play-arrow {
+      color: #ea580c;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* Game Screen */
+    .game-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .status-badge {
+      color: #34d399;
+    }
+    .status-reward {
+      color: #facc15;
+    }
+    .active-trace {
+      min-height: 26px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #4ade80;
+      margin-bottom: 8px;
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0b1511;
+      border: 1px solid rgba(74, 222, 128, 0.22);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+    }
+    #trace-svg {
+      position: absolute;
+      inset: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .grid {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      gap: 5px;
+      touch-action: none;
+    }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #f1f5f9;
+      font-weight: 900;
+      transition: background 0.1s ease, color 0.1s ease, transform 0.1s ease;
+    }
+    .cell.selected {
+      background: rgba(34, 197, 94, 0.34);
+      color: #ffffff;
+      transform: scale(0.95);
+    }
+    .cell.found {
+      background: rgba(22, 163, 74, 0.24);
+      color: #86efac;
+    }
+    .cell.hinted {
+      box-shadow: 0 0 0 2px #facc15 inset;
+      color: #fde047;
+    }
+
+    /* Word Bank Chips */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #e2e8f0;
+    }
+    .word-chip .tag {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+    .word-chip.et .tag {
+      background: rgba(250, 204, 21, 0.16);
+      color: #facc15;
+    }
+    .word-chip.ad .tag {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+    .word-chip.done {
+      background: rgba(22, 163, 74, 0.24);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86efac;
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .game-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .action-btn.hint {
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde047;
+    }
+    .action-btn:active { transform: scale(0.97); }
+
+    /* Win Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 4, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #0d1914;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .modal-card h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #4ade80;
+      margin-bottom: 6px;
+    }
+    .modal-card p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    .reward-box {
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #facc15;
+    }
+    .primary-cta {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .secondary-cta {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="back-btn" id="back-btn" aria-label="Back">&lsaquo;</button>
+      <div>
+        <div class="eyebrow">PLAY &amp; EARN</div>
+        <div class="page-title">Word Search</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="reward-pill" id="rewarded-pill">0/6 REWARDED</div>
+      <div class="played-sub" id="played-pill">0 PLAYED</div>
+    </div>
+  </header>
+
+  <!-- Difficulty Selection Screen -->
+  <main class="screen" id="menu-screen">
+    <div class="hero">
+      <div class="letter-tiles">
+        <div class="tile">W</div>
+        <div class="tile">O</div>
+        <div class="tile">R</div>
+        <div class="tile">D</div>
+        <div class="tile">S</div>
+      </div>
+      <h1>Word Search</h1>
+      <p>Drag across letters to trace each hidden Ethiopian &amp; Adclick word. Find them all to earn $AD.</p>
+      <div class="balance-strip" id="balance-pill">⚡ 0 $AD EARNED</div>
+    </div>
+
+    <div class="section-label">CHOOSE DIFFICULTY</div>
+    <div class="diff-list">
+      <button class="diff-card" data-level="easy">
+        <div>
+          <div class="diff-title-row">
+            <span class="diff-name">Easy</span>
+            <span class="grid-badge">5&times;5</span>
+          </div>
+          <div class="diff-meta">4 words &middot; across &amp; down &middot; 25 $AD</div>
+        </div>
+        <span class="play-arrow">&#9654;</span>
+      </button>
+
+      <button class="diff-card" data-level="medium">
+        <div>
+          <div class="diff-title-row">
+            <span class="diff-name">Medium</span>
+            <span class="grid-badge">6&times;6</span>
+          </div>
+          <div class="diff-meta">6 words &middot; all 8 directions &middot; 50 $AD</div>
+        </div>
+        <span class="play-arrow">&#9654;</span>
+      </button>
+
+      <button class="diff-card" data-level="hard">
+        <div>
+          <div class="diff-title-row">
+            <span class="diff-name">Hard</span>
+            <span class="grid-badge">8&times;8</span>
+          </div>
+          <div class="diff-meta">7 words &middot; all 8 directions &middot; 90 $AD</div>
+        </div>
+        <span class="play-arrow">&#9654;</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Active Puzzle Screen -->
+  <section class="screen hidden" id="game-screen">
+    <div class="game-status">
+      <span class="status-badge" id="level-label">EASY &middot; 5&times;5</span>
+      <span id="progress-label">0 / 4 FOUND</span>
+      <span class="status-reward" id="prize-label">+25 $AD</span>
+    </div>
+
+    <div class="active-trace" id="trace-preview">&nbsp;</div>
+
+    <div class="board-wrap" id="board-wrap">
+      <svg id="trace-svg"></svg>
+      <div class="grid" id="letter-grid"></div>
+    </div>
+
+    <div class="word-bank" id="word-bank"></div>
+
+    <div class="game-actions">
+      <button class="action-btn hint" id="hint-btn">💡 HINT</button>
+      <button class="action-btn" id="shuffle-btn">🔄 NEW GRID</button>
+    </div>
+  </section>
+
+  <!-- Round Complete Modal -->
+  <div class="modal-backdrop hidden" id="win-modal">
+    <div class="modal-card">
+      <h2>PUZZLE CLEARED!</h2>
+      <p id="win-desc">You traced all hidden Ethiopian &amp; Adclick words.</p>
+      <div class="reward-box" id="win-reward">+25 $AD</div>
+      <button class="primary-cta" id="next-round-btn">PLAY AGAIN</button>
+      <button class="secondary-cta" id="change-diff-btn">CHANGE DIFFICULTY</button>
+    </div>
+  </div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+const WORD_POOL = [
+  // Ethiopian words (3 to 8 letters so they fit 5x5, 6x6, and 8x8 cleanly)
+  { word: "ADDIS", cat: "et" },
+  { word: "AXUM", cat: "et" },
+  { word: "TEFF", cat: "et" },
+  { word: "ABAY", cat: "et" },
+  { word: "BIRR", cat: "et" },
+  { word: "LUCY", cat: "et" },
+  { word: "TANA", cat: "et" },
+  { word: "WALIA", cat: "et" },
+  { word: "SHEBA", cat: "et" },
+  { word: "HARAR", cat: "et" },
+  { word: "COFFEE", cat: "et" },
+  { word: "INJERA", cat: "et" },
+  { word: "GONDAR", cat: "et" },
+  { word: "HABESHA", cat: "et" },
+  { word: "ETHIOPIA", cat: "et" },
+  { word: "LALIBELA", cat: "et" },
+  // Adclick words
+  { word: "CLICK", cat: "ad" },
+  { word: "EARN", cat: "ad" },
+  { word: "TASK", cat: "ad" },
+  { word: "COIN", cat: "ad" },
+  { word: "BONUS", cat: "ad" },
+  { word: "BOOST", cat: "ad" },
+  { word: "PROMO", cat: "ad" },
+  { word: "CLAIM", cat: "ad" },
+  { word: "DAILY", cat: "ad" },
+  { word: "OFFER", cat: "ad" },
+  { word: "TOKEN", cat: "ad" },
+  { word: "WALLET", cat: "ad" },
+  { word: "REWARD", cat: "ad" },
+  { word: "STREAK", cat: "ad" },
+  { word: "ADCLICK", cat: "ad" }
+];
+
+const LEVELS = {
+  easy: {
+    name: "EASY",
+    size: 5,
+    wordCount: 4,
+    reward: 25,
+    dirs: [
+      [0, 1],  // across
+      [1, 0]   // down
+    ]
+  },
+  medium: {
+    name: "MEDIUM",
+    size: 6,
+    wordCount: 6,
+    reward: 50,
+    dirs: [
+      [0, 1], [0, -1], [1, 0], [-1, 0],
+      [1, 1], [1, -1], [-1, 1], [-1, -1]
+    ]
+  },
+  hard: {
+    name: "HARD",
+    size: 8,
+    wordCount: 7,
+    reward: 90,
+    dirs: [
+      [0, 1], [0, -1], [1, 0], [-1, 0],
+      [1, 1], [1, -1], [-1, 1], [-1, -1]
+    ]
+  }
+};
+
+const LINE_COLORS = [
+  "rgba(34, 197, 94, 0.48)",
+  "rgba(56, 189, 248, 0.48)",
+  "rgba(250, 204, 21, 0.48)",
+  "rgba(244, 114, 182, 0.48)",
+  "rgba(168, 85, 247, 0.48)",
+  "rgba(251, 146, 60, 0.48)",
+  "rgba(45, 212, 191, 0.48)"
+];
+
+// Simple WebAudio feedback
+const Sound = (() => {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null;
+  function tone(freq, dur, type = "sine", vol = 0.08) {
+    if (!AudioCtx) return;
+    if (!ctx) ctx = new AudioCtx();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+  return {
+    tick: (step) => tone(360 + Math.min(step, 8) * 45, 0.05, "triangle", 0.06),
+    found: () => {
+      tone(523.25, 0.09, "triangle", 0.11);
+      setTimeout(() => tone(659.25, 0.12, "triangle", 0.11), 65);
+    },
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => tone(f, 0.16, "triangle", 0.12), i * 80);
+      });
+    }
+  };
+})();
+
+const STORAGE_KEY = "adclick_ws_stats_v1";
+function loadStats() {
+  const today = new Date().toISOString().slice(0, 10);
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (raw.date !== today) {
+      return { date: today, rewarded: 0, played: raw.played || 0, coins: raw.coins || 0 };
+    }
+    return {
+      date: today,
+      rewarded: Math.min(6, raw.rewarded || 0),
+      played: raw.played || 0,
+      coins: raw.coins || 0
+    };
+  } catch (_) {
+    return { date: today, rewarded: 0, played: 0, coins: 0 };
+  }
+}
+function saveStats(st) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+}
+
+let stats = loadStats();
+let currentLevelKey = "easy";
+let gridSize = 5;
+let board = [];
+let placedWords = [];
+let foundWords = new Set();
+let foundSegments = [];
+let isDragging = false;
+let startCell = null;
+let activeCells = [];
+
+const menuScreen = document.getElementById("menu-screen");
+const gameScreen = document.getElementById("game-screen");
+const backBtn = document.getElementById("back-btn");
+const rewardedPill = document.getElementById("rewarded-pill");
+const playedPill = document.getElementById("played-pill");
+const balancePill = document.getElementById("balance-pill");
+const levelLabel = document.getElementById("level-label");
+const progressLabel = document.getElementById("progress-label");
+const prizeLabel = document.getElementById("prize-label");
+const tracePreview = document.getElementById("trace-preview");
+const boardWrap = document.getElementById("board-wrap");
+const traceSvg = document.getElementById("trace-svg");
+const letterGrid = document.getElementById("letter-grid");
+const wordBankEl = document.getElementById("word-bank");
+const hintBtn = document.getElementById("hint-btn");
+const shuffleBtn = document.getElementById("shuffle-btn");
+const winModal = document.getElementById("win-modal");
+const winDesc = document.getElementById("win-desc");
+const winReward = document.getElementById("win-reward");
+const nextRoundBtn = document.getElementById("next-round-btn");
+const changeDiffBtn = document.getElementById("change-diff-btn");
+
+function refreshHeaderStats() {
+  rewardedPill.textContent = `${stats.rewarded}/6 REWARDED`;
+  playedPill.textContent = `${stats.played} PLAYED`;
+  balancePill.textContent = `⚡ ${stats.coins} $AD EARNED`;
+}
+refreshHeaderStats();
+
+function pickBalancedWords(size, count) {
+  const validEt = WORD_POOL.filter(w => w.cat === "et" && w.word.length <= size);
+  const validAd = WORD_POOL.filter(w => w.cat === "ad" && w.word.length <= size);
+  const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+  const etPick = shuffle(validEt).slice(0, Math.ceil(count / 2));
+  const adPick = shuffle(validAd).slice(0, Math.floor(count / 2));
+  return shuffle([...etPick, ...adPick]).sort((a, b) => b.word.length - a.word.length);
+}
+
+function generatePuzzle(levelKey) {
+  const cfg = LEVELS[levelKey];
+  gridSize = cfg.size;
+
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const candidates = pickBalancedWords(gridSize, cfg.wordCount);
+    const mat = Array.from({ length: gridSize }, () => Array(gridSize).fill(""));
+    const placements = [];
+    let allPlaced = true;
+
+    for (const item of candidates) {
+      const w = item.word;
+      let placed = false;
+      const dirs = [...cfg.dirs].sort(() => Math.random() - 0.5);
+      const starts = [];
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) starts.push([r, c]);
+      }
+      starts.sort(() => Math.random() - 0.5);
+
+      for (const [dr, dc] of dirs) {
+        for (const [sr, sc] of starts) {
+          const er = sr + dr * (w.length - 1);
+          const ec = sc + dc * (w.length - 1);
+          if (er < 0 || er >= gridSize || ec < 0 || ec >= gridSize) continue;
+
+          let ok = true;
+          for (let k = 0; k < w.length; k++) {
+            const ch = mat[sr + dr * k][sc + dc * k];
+            if (ch !== "" && ch !== w[k]) { ok = false; break; }
+          }
+          if (!ok) continue;
+
+          const cells = [];
+          for (let k = 0; k < w.length; k++) {
+            const rr = sr + dr * k;
+            const cc = sc + dc * k;
+            mat[rr][cc] = w[k];
+            cells.push({ r: rr, c: cc });
+          }
+          placements.push({ word: w, cat: item.cat, cells });
+          placed = true;
+          break;
+        }
+        if (placed) break;
+      }
+
+      if (!placed) { allPlaced = false; break; }
+    }
+
+    if (allPlaced) {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (!mat[r][c]) {
+            mat[r][c] = letters[Math.floor(Math.random() * letters.length)];
+          }
+        }
+      }
+      board = mat;
+      placedWords = placements;
+      return;
+    }
+  }
+}
+
+function renderBoard() {
+  const cfg = LEVELS[currentLevelKey];
+  levelLabel.textContent = `${cfg.name} · ${cfg.size}×${cfg.size}`;
+  progressLabel.textContent = `${foundWords.size} / ${placedWords.length} FOUND`;
+  prizeLabel.textContent = `+${cfg.reward} $AD`;
+
+  letterGrid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+  letterGrid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+  letterGrid.innerHTML = "";
+
+  const fontSize = gridSize === 5 ? "22px" : gridSize === 6 ? "19px" : "15px";
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      const div = document.createElement("div");
+      div.className = "cell";
+      div.style.fontSize = fontSize;
+      div.dataset.r = String(r);
+      div.dataset.c = String(c);
+      div.textContent = board[r][c];
+      letterGrid.appendChild(div);
+    }
+  }
+
+  wordBankEl.innerHTML = "";
+  for (const item of placedWords) {
+    const chip = document.createElement("div");
+    chip.className = `word-chip ${item.cat}` + (foundWords.has(item.word) ? " done" : "");
+    chip.dataset.word = item.word;
+    const tag = item.cat === "et" ? "ET" : "AD";
+    chip.innerHTML = `<span>${item.word}</span><span class="tag">${tag}</span>`;
+    wordBankEl.appendChild(chip);
+  }
+
+  requestAnimationFrame(redrawLines);
+}
+
+function getCellEl(r, c) {
+  return letterGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+}
+
+function cellCenterPct(r, c) {
+  const step = 100 / gridSize;
+  return {
+    x: (c + 0.5) * step,
+    y: (r + 0.5) * step
+  };
+}
+
+function redrawLines() {
+  traceSvg.setAttribute("viewBox", "0 0 100 100");
+  traceSvg.innerHTML = "";
+  const strokeW = gridSize === 5 ? 11 : gridSize === 6 ? 9.5 : 7.5;
+
+  foundSegments.forEach((seg, idx) => {
+    const a = cellCenterPct(seg.start.r, seg.start.c);
+    const b = cellCenterPct(seg.end.r, seg.end.c);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", a.x);
+    line.setAttribute("y1", a.y);
+    line.setAttribute("x2", b.x);
+    line.setAttribute("y2", b.y);
+    line.setAttribute("stroke", LINE_COLORS[idx % LINE_COLORS.length]);
+    line.setAttribute("stroke-width", strokeW);
+    line.setAttribute("stroke-linecap", "round");
+    traceSvg.appendChild(line);
+  });
+
+  if (activeCells.length > 0) {
+    const first = activeCells[0];
+    const last = activeCells[activeCells.length - 1];
+    const a = cellCenterPct(first.r, first.c);
+    const b = cellCenterPct(last.r, last.c);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", a.x);
+    line.setAttribute("y1", a.y);
+    line.setAttribute("x2", b.x);
+    line.setAttribute("y2", b.y);
+    line.setAttribute("stroke", "rgba(74, 222, 128, 0.55)");
+    line.setAttribute("stroke-width", strokeW);
+    line.setAttribute("stroke-linecap", "round");
+    traceSvg.appendChild(line);
+  }
+}
+
+function computeLineCells(r0, c0, r1, c1) {
+  const dr = r1 - r0;
+  const dc = c1 - c0;
+  if (dr === 0 && dc === 0) return [{ r: r0, c: c0 }];
+  const absR = Math.abs(dr);
+  const absC = Math.abs(dc);
+  if (dr !== 0 && dc !== 0 && absR !== absC) return null;
+  const steps = Math.max(absR, absC);
+  const stepR = Math.sign(dr);
+  const stepC = Math.sign(dc);
+  const list = [];
+  for (let i = 0; i <= steps; i++) {
+    list.push({ r: r0 + stepR * i, c: c0 + stepC * i });
+  }
+  return list;
+}
+
+function updateSelectionVisuals() {
+  letterGrid.querySelectorAll(".cell.selected").forEach(el => el.classList.remove("selected"));
+  for (const pt of activeCells) {
+    const el = getCellEl(pt.r, pt.c);
+    if (el) el.classList.add("selected");
+  }
+  const str = activeCells.map(pt => board[pt.r][pt.c]).join("");
+  tracePreview.textContent = str || "\u00A0";
+  redrawLines();
+}
+
+function pointToCell(clientX, clientY) {
+  const rect = letterGrid.getBoundingClientRect();
+  if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+    return null;
+  }
+  const col = Math.floor(((clientX - rect.left) / rect.width) * gridSize);
+  const row = Math.floor(((clientY - rect.top) / rect.height) * gridSize);
+  if (row < 0 || row >= gridSize || col < 0 || col >= gridSize) return null;
+  return { r: row, c: col };
+}
+
+function handlePointerStart(clientX, clientY) {
+  const cell = pointToCell(clientX, clientY);
+  if (!cell) return;
+  isDragging = true;
+  startCell = cell;
+  activeCells = [cell];
+  Sound.tick(1);
+  updateSelectionVisuals();
+}
+
+function handlePointerMove(clientX, clientY) {
+  if (!isDragging || !startCell) return;
+  const cell = pointToCell(clientX, clientY);
+  if (!cell) return;
+  const line = computeLineCells(startCell.r, startCell.c, cell.r, cell.c);
+  if (!line) return;
+  if (line.length !== activeCells.length || line[line.length - 1].r !== activeCells[activeCells.length - 1].r || line[line.length - 1].c !== activeCells[activeCells.length - 1].c) {
+    activeCells = line;
+    Sound.tick(line.length);
+    updateSelectionVisuals();
+  }
+}
+
+function handlePointerEnd() {
+  if (!isDragging) return;
+  isDragging = false;
+  if (activeCells.length >= 2) {
+    const forward = activeCells.map(p => board[p.r][p.c]).join("");
+    const backward = forward.split("").reverse().join("");
+    const match = placedWords.find(item => !foundWords.has(item.word) && (item.word === forward || item.word === backward));
+
+    if (match) {
+      foundWords.add(match.word);
+      foundSegments.push({
+        start: activeCells[0],
+        end: activeCells[activeCells.length - 1]
+      });
+      for (const pt of activeCells) {
+        const el = getCellEl(pt.r, pt.c);
+        if (el) {
+          el.classList.remove("hinted");
+          el.classList.add("found");
+        }
+      }
+      const chip = wordBankEl.querySelector(`.word-chip[data-word="${match.word}"]`);
+      if (chip) chip.classList.add("done");
+      progressLabel.textContent = `${foundWords.size} / ${placedWords.length} FOUND`;
+      Sound.found();
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("success"); } catch (_) {} }
+
+      if (foundWords.size === placedWords.length) {
+        onPuzzleCleared();
+      }
+    }
+  }
+  activeCells = [];
+  startCell = null;
+  updateSelectionVisuals();
+}
+
+boardWrap.addEventListener("touchstart", e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerStart(t.clientX, t.clientY);
+}, { passive: false });
+
+boardWrap.addEventListener("touchmove", e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerMove(t.clientX, t.clientY);
+}, { passive: false });
+
+window.addEventListener("touchend", handlePointerEnd);
+boardWrap.addEventListener("mousedown", e => handlePointerStart(e.clientX, e.clientY));
+window.addEventListener("mousemove", e => handlePointerMove(e.clientX, e.clientY));
+window.addEventListener("mouseup", handlePointerEnd);
+
+function onPuzzleCleared() {
+  const cfg = LEVELS[currentLevelKey];
+  stats.played += 1;
+  let earned = 0;
+  if (stats.rewarded < 6) {
+    stats.rewarded += 1;
+    earned = cfg.reward;
+    stats.coins += earned;
+    winDesc.textContent = `All ${placedWords.length} words found! Daily reward ${stats.rewarded}/6 claimed.`;
+    winReward.textContent = `+${earned} $AD`;
+  } else {
+    winDesc.textContent = `All ${placedWords.length} words found! Daily 6/6 reward cap reached.`;
+    winReward.textContent = `PRACTICE CLEAR`;
+  }
+  saveStats(stats);
+  refreshHeaderStats();
+  Sound.win();
+  setTimeout(() => winModal.classList.remove("hidden"), 320);
+}
+
+function startLevel(levelKey) {
+  currentLevelKey = levelKey;
+  foundWords = new Set();
+  foundSegments = [];
+  activeCells = [];
+  startCell = null;
+  winModal.classList.add("hidden");
+  generatePuzzle(levelKey);
+  menuScreen.classList.add("hidden");
+  gameScreen.classList.remove("hidden");
+  renderBoard();
+}
+
+function showMenu() {
+  winModal.classList.add("hidden");
+  gameScreen.classList.add("hidden");
+  menuScreen.classList.remove("hidden");
+  refreshHeaderStats();
+}
+
+document.querySelectorAll(".diff-card").forEach(btn => {
+  btn.addEventListener("click", () => startLevel(btn.dataset.level));
+});
+
+backBtn.addEventListener("click", () => {
+  if (!gameScreen.classList.contains("hidden")) {
+    showMenu();
+  } else if (tg) {
+    try { tg.close(); } catch (_) {}
+  }
+});
+
+hintBtn.addEventListener("click", () => {
+  const remaining = placedWords.find(item => !foundWords.has(item.word));
+  if (!remaining) return;
+  const first = remaining.cells[0];
+  const el = getCellEl(first.r, first.c);
+  if (el) el.classList.add("hinted");
+  Sound.tick(5);
+});
+
+shuffleBtn.addEventListener("click", () => startLevel(currentLevelKey));
+nextRoundBtn.addEventListener("click", () => startLevel(currentLevelKey));
+changeDiffBtn.addEventListener("click", showMenu);
+</script>
+</body>
+</html>
